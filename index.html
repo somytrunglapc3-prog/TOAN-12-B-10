@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BÀI 10: PHƯƠNG SAI VÀ ĐỘ LỆCH CHUẨN (CHUẨN SƯ PHẠM)</title>
+    
+    <script>
+        window.MathJax = { 
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], processEscapes: true },
+            svg: { fontCache: 'global' },
+            startup: { typeset: true }
+        };
+    </script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+ 
+    <style>
+        :root {
+            --primary: #0056b3; --secondary: #eef2f5; --text: #333;
+            --correct: #d4edda; --correct-border: #c3e6cb;
+            --incorrect: #f8d7da; --incorrect-border: #f5c6cb;
+            --graph-blue: #0056b3; --graph-red: #dc3545; --font-size: 14pt;
+            --illu-size: 290px; 
+        }
+        * { box-sizing: border-box; } 
+        body { font-family: 'Segoe UI', sans-serif; font-size: var(--font-size); line-height: 1.6; color: var(--text); max-width: 980px; margin: 0 auto; padding: 10px 20px; background-color: #f4f7f6; transition: max-width 0.3s ease, font-size 0.2s ease; overflow-x: hidden; }
+        h1, h2, h3, h4 { color: var(--primary); margin-top: 0; }
+        .box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 20px; width: 100%;}
+        .theory-box { border-left: 5px solid var(--primary); }
+        .theory-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 22px; border-bottom: 1px dashed #ccc; padding-bottom: 22px;}
+        .theory-section:last-child { border-bottom: none; }
+        .theory-content { flex: 1 1 55%; min-width: 280px; padding-right: 18px; }
+        .theory-illu { flex: 0 0 var(--illu-size); width: var(--illu-size); text-align: center; background: #fafbfc; border-radius: 10px; padding: 10px; border: 1px solid #d0d7de; transition: all 0.3s ease; box-shadow: inset 0 1px 3px rgba(0,0,0,0.05); }
+        .theory-illu canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 6px; background: #ffffff; border: 1px solid #eee; }
+        .theory-illu span { display: block; font-size: 0.8em; color: #555; font-style: italic; margin-top: 6px; }
+        .mini-3d-bar { display: flex; justify-content: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+        .mini-btn { background: #e9ecef; color: #333; border: 1px solid #ced4da; padding: 4px 9px; font-size: 0.75em; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .mini-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); transform: none; }
+        .mini-btn.active { background: #28a745; color: white; border-color: #28a745; }
+
+        /* KHUNG MÔ PHỎNG BIỂU ĐỒ TRỰC QUAN TRUNG TÂM */
+        .sim3d-wrapper { background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%); border: 2px solid var(--primary); border-radius: 10px; padding: 15px; margin: 15px 0 25px 0; }
+        .sim3d-grid { display: flex; flex-wrap: wrap; gap: 15px; align-items: stretch; }
+        .sim3d-stage { flex: 1 1 440px; background: #fff; border-radius: 8px; border: 1px solid #ccd6e0; padding: 10px; text-align: center; position: relative; }
+        .sim3d-stage canvas { width: 100%; max-width: 520px; height: auto; aspect-ratio: 4 / 3; }
+        .sim3d-controls { flex: 1 1 280px; background: #fff; border-radius: 8px; border: 1px solid #ccd6e0; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.9em; }
+        .mode-btn-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 10px; }
+        .mode-btn { padding: 8px 10px; font-size: 0.9em; background: #eef2f5; color: #222; border: 1px solid #ced4da; border-radius: 6px; cursor: pointer; text-align: left; font-weight: bold; transition: 0.2s; }
+        .mode-btn:hover { background: #dce4ec; transform: none; }
+        .mode-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .view-btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .view-btn { flex: 1 1 45%; padding: 6px 8px; font-size: 0.85em; background: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .view-btn:hover { background: #003d82; }
+        .view-btn.active-opt { background: #28a745; }
+        .view-btn.toggle-rot { background: #6c757d; flex: 1 1 100%; font-size: 0.92em; }
+        .view-btn.toggle-rot.running { background: #28a745; }
+        .legend-bar { display: flex; justify-content: center; gap: 14px; font-size: 0.8em; color: #444; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e0e0e0; flex-wrap: wrap; }
+
+        /* BẢNG SỐ LIỆU TRONG LÝ THUYẾT & ĐỀ THI */
+        .data-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9em; text-align: center; background: #fff; }
+        .data-table th, .data-table td { border: 1px solid #b8c4d0; padding: 6px 8px; }
+        .data-table th { background: #e7f1ff; color: #004085; font-weight: bold; }
+        .data-table tr:nth-child(even) td { background: #f8fafc; }
+
+        .control-panel { background: var(--secondary); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; position: sticky; top: 0; z-index: 9999; box-shadow: 0 6px 10px rgba(0,0,0,0.15); border: 2px solid var(--primary); padding: 8px 10px !important; font-size: 0.85em; }
+        .control-panel label { font-weight: bold; white-space: nowrap; }
+        .control-panel input { width: 45px; padding: 3px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-size: inherit;}
+        .control-panel button { padding: 5px 10px; font-size: inherit; } 
+        button { background-color: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: background 0.3s; font-size: inherit; }
+        button:hover { background-color: #004494; transform: translateY(-1px); }
+        button.submit-btn { background-color: #28a745; font-size: 1.1em; padding: 12px 25px; margin-top: 15px; width: 100%;}
+        button.submit-btn:hover { background-color: #218838; }
+        .font-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-right: 5px; border-right: 2px solid #ccc; padding-right: 10px; }
+        button.font-btn { background-color: #6c757d; padding: 4px 8px; }
+        button.font-btn:hover { background-color: #5a6268; }
+        .scroll-area { padding: 5px; }
+        .table-responsive { width: 100%; overflow-x: auto; margin: 10px 0; display: block; -webkit-overflow-scrolling: touch; }
+        .question { margin-top: 15px; padding: 15px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.02);}
+        .options { list-style-type: none; padding-left: 0; margin-top: 10px; }
+        .options li { padding: 8px; margin-bottom: 5px; border-radius: 4px; border: 1px solid transparent; transition: 0.2s;}
+        .options label { cursor: pointer; display: flex; align-items: center; gap: 10px; width: 100%;}
+        input[type="radio"] { width: 1.5em; height: 1.5em; cursor: pointer; accent-color: var(--primary); flex-shrink: 0; }
+        .tf-table { width: 100%; border-collapse: collapse; min-width: 500px; text-align: center; }
+        .tf-table th, .tf-table td { border: 1px solid #ddd; padding: 10px; vertical-align: middle; }
+        .tf-table td:first-child { text-align: left; }
+        .short-ans-input { padding: 6px; width: 130px; text-align: center; border: 1px solid #ccc; border-radius: 4px; font-weight: bold; font-size: inherit;}
+        .is-correct { background-color: var(--correct) !important; border-color: var(--correct-border) !important; }
+        .is-incorrect { background-color: var(--incorrect) !important; border-color: #f5c6cb !important; }
+        .feedback { font-weight: bold; margin-left: 10px; font-size: 0.9em; }
+        .feedback.text-correct { color: #155724; }
+        .feedback.text-incorrect { color: #721c24; }
+        .advice-box { margin-top: 20px; padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 1.1em; display: none; }
+        .tip-box { padding: 12px 15px; margin: 12px 0; border-radius: 6px; border-left: 5px solid; font-size: 0.95em; }
+        .tip-yellow { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        .tip-green { background: #d4edda; border-color: #28a745; color: #155724; }
+        .tip-blue { background: #e7f3fe; border-color: #0056b3; color: #004085; }
+        .tip-red { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .tip-title { font-weight: bold; text-transform: uppercase; margin-bottom: 5px; display: block;}
+        ul.theory-list { margin: 5px 0 10px 20px; padding: 0; }
+        ul.theory-list li { margin-bottom: 6px; }
+        @media (max-width: 900px) {
+            .control-panel { flex-direction: row; gap: 6px; padding: 6px !important; }
+            .font-controls { border-right: none; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 2px; width: 100%; justify-content: center; margin-right: 0;}
+            .box { padding: 10px; }
+            body { padding: 2px; }
+            .theory-illu { flex: 1 1 100%; max-width: var(--illu-size); margin: 15px auto 0 auto; }
+            .theory-content { padding-right: 0; min-width: 100%; }
+            .tf-table { min-width: 100%; font-size: 0.9em; } 
+            .question { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 10px; } 
+        }
+    </style>
+</head>
+<body>
+ 
+    <div class="box control-panel">
+        <div class="font-controls">
+            <button class="font-btn" onclick="toggleFullScreen()" title="Bật/Tắt chế độ Toàn Màn Hình (F11)">📺 Toàn màn hình</button>
+            <button class="font-btn" onclick="toggleWidth()" title="Phóng to/Thu nhỏ khung viền trang web">↔️ Đổi khung</button>
+            <span style="margin: 0 5px; color: #ccc;">|</span>
+            <label>Cỡ chữ:</label>
+            <button class="font-btn" onclick="changeFontSize(-2)">A-</button>
+            <span id="font-size-display" style="font-weight: bold; width: 40px; text-align: center;">14pt</span>
+            <button class="font-btn" onclick="changeFontSize(2)">A+</button>
+            <span style="margin: 0 5px; color: #ccc;">|</span>
+            <label>Cỡ hình:</label>
+            <button class="font-btn" onclick="changeIlluSize(-30)">-</button>
+            <span id="illu-size-display" style="font-weight: bold; width: 48px; text-align: center;">290px</span>
+            <button class="font-btn" onclick="changeIlluSize(30)">+</button>
+        </div>
+        <label>Dạng 1 (4 PA): <input type="number" id="numType1" value="5" min="0" max="15"></label>
+        <label>Dạng 2 (Đ/S): <input type="number" id="numType2" value="3" min="0" max="15"></label>
+        <label>Dạng 3 (Ngắn): <input type="number" id="numType3" value="3" min="0" max="15"></label>
+        <button onclick="generateTest()">TẠO ĐỀ NGẪU NHIÊN SIÊU ĐA DẠNG</button>
+    </div>
+ 
+    <div class="box theory-box">
+        <h1 style="margin-bottom: 5px;">BÀI 10: PHƯƠNG SAI VÀ ĐỘ LỆCH CHUẨN</h1>
+        <div style="text-align: right; font-style: italic; color: var(--primary); font-weight: bold; border-bottom: 1px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px;">
+            Chương III: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm • Giáo viên: NGUYỄN VĂN SÔ
+        </div>
+
+        <!-- ================= PHÒNG THÍ NGHIỆM TRỰC QUAN THỐNG KÊ ================= -->
+        <div class="sim3d-wrapper">
+            <h3 style="margin-bottom: 6px; text-align: center; color: #004085;">📊 PHÒNG THÍ NGHIỆM TRỰC QUAN: PHÂN BỐ QUANH $\overline{x}$, PHƯƠNG SAI $s^2$ &amp; ĐỘ LỆCH CHUẨN $s$</h3>
+            <p style="text-align: center; font-size: 0.88em; color: #555; margin-top: 0; margin-bottom: 12px;">
+                <i>💡 Chọn từng bài toán SGK bên phải để quan sát trực quan <b>Cột tần số nhóm</b>, <b>Đường trung bình $\overline{x}$</b> và <b>Độ trải độ lệch chuẩn $[\overline{x} - s;\; \overline{x} + s]$</b>!</i>
+            </p>
+            <div class="sim3d-grid">
+                <div class="sim3d-stage">
+                    <canvas id="mainChartCanvas" width="520" height="390"></canvas>
+                    <div id="mainChartCaption" style="font-weight: bold; color: var(--primary); font-size: 0.92em; margin-top: 4px;">
+                        Ví dụ 1 SGK: Thay đổi cân nặng sau 3 tháng — Nam ($\overline{x}_1=1,5;\; s_1\approx 1,21$) và Nữ ($\overline{x}_2=1,5;\; s_2=1$)
+                    </div>
+                    <div class="legend-bar">
+                        <span><b style="color:#0056b3;">■</b> Cột tần số nhóm</span>
+                        <span><b style="color:#dc3545;">│</b> Số trung bình $\overline{x}$</span>
+                        <span><b style="color:#28a745;">▬</b> Vùng $[\overline{x} - s;\; \overline{x} + s]$</span>
+                    </div>
+                </div>
+                <div class="sim3d-controls">
+                    <div>
+                        <div style="font-weight: bold; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 8px;">
+                            📈 Chọn bộ dữ liệu SGK Bài 10 cần phân tích:
+                        </div>
+                        <div class="mode-btn-group">
+                            <button class="mode-btn active" id="modeBtn0" onclick="setMainMode(0)">1. Thay đổi cân nặng Nam &amp; Nữ (VD 1)</button>
+                            <button class="mode-btn" id="modeBtn1" onclick="setMainMode(1)">2. Đầu tư lĩnh vực A &amp; B (VD 2)</button>
+                            <button class="mode-btn" id="modeBtn2" onclick="setMainMode(2)">3. Lợi nhuận Nhà đầu tư nhỏ &amp; lớn (VD 3)</button>
+                            <button class="mode-btn" id="modeBtn3" onclick="setMainMode(3)">4. Đo độ ẩm không khí (Mở đầu &amp; Vận dụng)</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="font-weight: bold; color: var(--primary); font-size: 0.9em;">🎛️ Tùy chọn hiển thị lớp phân tích:</div>
+                        <div class="view-btn-group">
+                            <button class="view-btn toggle-rot" id="btnToggleSubDataset" onclick="toggleSubDataset()">🔄 Đổi mẫu so sánh (Mẫu 1 / Mẫu 2)</button>
+                            <button class="view-btn active-opt" id="btnShowMean" onclick="toggleOption('showMean')">📍 Hiện $\overline{x}$</button>
+                            <button class="view-btn active-opt" id="btnShowStd" onclick="toggleOption('showStd')">📏 Hiện vùng $\overline{x} \pm s$</button>
+                            <button class="view-btn" id="btnShowMidpoints" onclick="toggleOption('showMidpoints')">• Điểm đại diện $x_i$</button>
+                            <button class="view-btn" onclick="resetMainView()">↺ Mặc định</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- ================= MỤC 1: PHƯƠNG SAI VÀ ĐỘ LỆCH CHUẨN ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>1. Phương Sai Và Độ Lệch Chuẩn Của Mẫu Số Liệu Ghép Nhóm</h3>
+                <p>Xét mẫu số liệu ghép nhóm cho bởi bảng gồm các nhóm $[a_i; a_{i+1})$ với tần số $m_i$ ($i = 1, 2, \dots, k$) và cỡ mẫu $n = m_1 + m_2 + \dots + m_k$.</p>
+                <p>Gọi $x_i = \dfrac{a_i + a_{i+1}}{2}$ là <b>giá trị đại diện</b> cho nhóm $[a_i; a_{i+1})$ và $\overline{x} = \dfrac{m_1 x_1 + m_2 x_2 + \dots + m_k x_k}{n}$ là <b>số trung bình</b> của mẫu số liệu ghép nhóm.</p>
+
+                <p style="text-align: center; font-weight: bold; color: var(--primary);">
+                    $$s^2 = \frac{m_1(x_1 - \overline{x})^2 + m_2(x_2 - \overline{x})^2 + \dots + m_k(x_k - \overline{x})^2}{n}$$
+                </p>
+                <p><b>Độ lệch chuẩn</b> của mẫu số liệu ghép nhóm, kí hiệu là $s$, là căn bậc hai số học của phương sai: $s = \sqrt{s^2}$.</p>
+
+                <div class="tip-box tip-blue">
+                    <span class="tip-title">🔍 Công thức tính nhanh &amp; Chú ý (SGK trang 80–81):</span>
+                    • <b>Công thức biến đổi tương đương:</b>
+                    $$s^2 = \frac{1}{n}\left(m_1 x_1^2 + m_2 x_2^2 + \dots + m_k x_k^2\right) - (\overline{x})^2$$
+                    • <b>Đơn vị:</b> Độ lệch chuẩn $s$ có cùng đơn vị với đơn vị của mẫu số liệu (phương sai có đơn vị là bình phương đơn vị mẫu).<br>
+                    • <b>Đại lượng $\hat{s}^2, \hat{s}$:</b> Đôi khi còn dùng $\hat{s}^2 = \dfrac{m_1(x_1 - \overline{x})^2 + \dots + m_k(x_k - \overline{x})^2}{n - 1}$ và $\hat{s} = \sqrt{\hat{s}^2}$.
+                </div>
+
+                <div class="tip-box tip-green">
+                    <span class="tip-title">💡 Ý nghĩa &amp; Ví dụ 1 (SGK - Thay đổi cân nặng sau 3 tháng):</span>
+                    • Phương sai, độ lệch chuẩn đo mức độ phân tán xung quanh số trung bình $\overline{x}$. <b>Càng lớn thì mẫu số liệu càng phân tán.</b><br>
+                    • <b>Ví dụ 1:</b> Nhóm $[-1;0), [0;1), [1;2), [2;3), [3;4)$ có giá trị đại diện $x_i \in \{-0,5;\; 0,5;\; 1,5;\; 2,5;\; 3,5\}$.<br>
+                      - Nam ($n_1=15$, tần số $2, 3, 5, 3, 2$): $\overline{x}_1 = 1,5\text{ kg}$, $s_1 \approx 1,21$.<br>
+                      - Nữ ($n_2=30$, tần số $2, 7, 12, 7, 2$): $\overline{x}_2 = 1,5\text{ kg}$, $s_2 = 1$.<br>
+                      $\Rightarrow$ Trung bình như nhau nhưng sự biến động của nữ ít hơn nam.
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT1" width="290" height="290"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn active" id="btnT1_0" onclick="setMiniT1(0)">Nam ($s_1\approx 1,21$)</button>
+                    <button class="mini-btn" id="btnT1_1" onclick="setMiniT1(1)">Nữ ($s_2=1$)</button>
+                </div>
+                <span>Ví dụ 1 SGK: Cùng $\overline{x}=1,5\text{ kg}$, mẫu Nữ tập trung quanh $1,5$ chặt hơn mẫu Nam</span>
+            </div>
+        </div>
+
+        <!-- ================= MỤC 2: ỨNG DỤNG ĐO ĐỘ RỦI RO & HỆ SỐ BIẾN THIÊN CV ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>2. Đo Độ Rủi Ro Trong Tài Chính &amp; Giới Hạn Khi So Sánh</h3>
+                <p>Trong tài chính, người ta thường dùng độ lệch chuẩn của lợi nhuận để đo độ rủi ro của phương án đầu tư: <b>độ lệch chuẩn càng lớn thì phương án đầu tư càng rủi ro</b>.</p>
+
+                <div class="tip-box tip-yellow">
+                    <span class="tip-title">📌 Ví dụ 2 (SGK - Đầu tư 60 tháng vào lĩnh vực A và B):</span>
+                    Các nhóm $[5;10), [10;15), [15;20), [20;25), [25;30)$ (triệu đồng) có giá trị đại diện $7,5;\; 12,5;\; 17,5;\; 22,5;\; 27,5$:<br>
+                    • <b>Lĩnh vực A</b> (số tháng $5, 10, 30, 10, 5$): $\overline{x}_A = 17,5$ triệu đồng; $s_A = 5$.<br>
+                    • <b>Lĩnh vực B</b> (số tháng $20, 5, 10, 5, 20$): $\overline{x}_B = 17,5$ triệu đồng; $s_B \approx 8,42$.<br>
+                    $\Rightarrow$ Cùng mức lợi nhuận trung bình $17,5$ triệu đồng/tháng, nhưng lĩnh vực B có độ lệch chuẩn lớn hơn nên <b>rủi ro hơn</b>.
+                </div>
+
+                <div class="tip-box tip-red">
+                    <span class="tip-title">⚠️ Lưu ý quan trọng (Ví dụ 3 &amp; Em có biết - SGK trang 83):</span>
+                    • <b>Không dùng $s^2, s$ so sánh trực tiếp khi trung bình khác nhau rất nhiều:</b> Ở Ví dụ 3, nhà đầu tư nhỏ có $\overline{x}_A = 35$ triệu đồng ($s_A \approx 10,95$) còn nhà đầu tư lớn có $\overline{x}_B = 535$ triệu đồng ($s_B \approx 13,78$) — lợi nhuận trung bình chênh lệch quá lớn nên không thể chỉ dựa vào $s$ để kết luận mức độ rủi ro tương đối.<br>
+                    • <b>Hệ số biến thiên $CV$:</b> Khi đơn vị đo khác nhau hoặc giá trị trung bình khác nhau rất nhiều, người ta dùng hệ số biến thiên:
+                    $$CV = \frac{s}{\overline{x}}$$
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT2" width="290" height="290"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn active" id="btnT2_0" onclick="setMiniT2(0)">Lĩnh vực A ($s=5$)</button>
+                    <button class="mini-btn" id="btnT2_1" onclick="setMiniT2(1)">Lĩnh vực B ($s\approx 8,42$)</button>
+                </div>
+                <span>Ví dụ 2 SGK: Lĩnh vực B dồn nhiều tháng ở hai đầu mút nên độ lệch chuẩn lớn hơn</span>
+            </div>
+        </div>
+
+        <!-- ================= MỤC 3: TÌNH HUỐNG MỞ ĐẦU & LUYỆN TẬP ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>3. Vận Dụng Thực Tiễn: Kiểm Định Độ Ổn Định &amp; Thành Tích</h3>
+                <div class="tip-box tip-blue">
+                    <span class="tip-title">🌡️ Bài toán mở đầu &amp; Vận dụng (Đo độ ẩm không khí 20 lần):</span>
+                    Bảng số liệu $[52;52,1): 1$, $[52,1;52,2): 5$, $[52,2;52,3): 8$, $[52,3;52,4): 4$, $[52,4;52,5): 2$ ($n = 20$).<br>
+                    • Giá trị đại diện: $52,05;\; 52,15;\; 52,25;\; 52,35;\; 52,45$.<br>
+                    • Trung bình: $\overline{x} = \dfrac{1\cdot 52,05 + 5\cdot 52,15 + 8\cdot 52,25 + 4\cdot 52,35 + 2\cdot 52,45}{20} = 52,25$ (%).<br>
+                    • Phương sai: $s^2 = \dfrac{1\cdot(-0,2)^2 + 5\cdot(-0,1)^2 + 8\cdot 0^2 + 4\cdot 0,1^2 + 2\cdot 0,2^2}{20} = \dfrac{0,04 + 0,05 + 0 + 0,04 + 0,08}{20} = 0,0105$.<br>
+                    • Độ lệch chuẩn: $s = \sqrt{0,0105} \approx 0,1025 < 0,15 \Rightarrow$ <b>Không cần đưa máy đi sửa chữa.</b>
+                </div>
+
+                <div class="tip-box tip-green" style="margin-bottom: 0;">
+                    <span class="tip-title">🏃 Luyện tập (Chạy cự li 100 mét):</span>
+                    Nhóm $[10,2;10,4): 3$, $[10,4;10,6): 7$, $[10,6;10,8): 8$, $[10,8;11): 2$ ($n = 20$).<br>
+                    • Giá trị đại diện: $10,3;\; 10,5;\; 10,7;\; 10,9$.<br>
+                    • Trung bình: $\overline{x} = \dfrac{3\cdot 10,3 + 7\cdot 10,5 + 8\cdot 10,7 + 2\cdot 10,9}{20} = 10,59$ (giây).<br>
+                    • Phương sai: $s^2 = \dfrac{1}{20}\left(3\cdot 10,3^2 + 7\cdot 10,5^2 + 8\cdot 10,7^2 + 2\cdot 10,9^2\right) - 10,59^2 = 0,0279$.<br>
+                    • Độ lệch chuẩn: $s = \sqrt{0,0279} \approx 0,167$ (giây) — đo mức độ phân tán thời gian chạy quanh $10,59$ giây.
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT3" width="290" height="290"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn active" id="btnT3_0" onclick="setMiniT3(0)">Độ ẩm ($s\approx 0,1025$)</button>
+                    <button class="mini-btn" id="btnT3_1" onclick="setMiniT3(1)">Chạy 100m ($s\approx 0,167$)</button>
+                </div>
+                <span>Kiểm tra ngưỡng ổn định: Độ ẩm có $s \approx 0,1025 < 0,15$ (máy đạt chuẩn)</span>
+            </div>
+        </div>
+
+        <!-- ================= MỤC 4: HỆ THỐNG BÀI TẬP SGK (3.4 -> 3.8) ================= -->
+        <div class="theory-section">
+            <div class="theory-content">
+                <h3>4. Tổng Hợp Các Dạng Bài Tập Cuối Bài (SGK Trang 84)</h3>
+                <div class="tip-box tip-yellow">
+                    <span class="tip-title">📦 Bài 3.4 (30 bao xi măng):</span>
+                    Phân nhóm theo $[48,5;49), [49;49,5), [49,5;50), [50;50,5), [50,5;51), [51;51,5)$ với tần số lần lượt là $6, 4, 4, 5, 5, 6$ ($n = 30$).<br>
+                    • Phương sai và độ lệch chuẩn của <b>mẫu số liệu gốc</b> là <b>giá trị chính xác</b>; của <b>mẫu số liệu ghép nhóm</b> là <b>giá trị xấp xỉ</b>.
+                </div>
+
+                <div class="tip-box tip-blue">
+                    <span class="tip-title">🔌 Bài 3.5 &amp; Bài 3.7 (So sánh độ phân tán &amp; độ ổn định):</span>
+                    • <b>Bài 3.5 (Tuổi thọ linh kiện, $n=40$):</b> Phân xưởng 1 có tần số $9, 4, 13, 8, 6$ ($\overline{x}_1 = 2,75;\; s_1^2 = 0,4875;\; s_1 \approx 0,698$); Phân xưởng 2 có tần số $8, 2, 20, 7, 3$ ($\overline{x}_2 = 2,7375;\; s_2^2 \approx 0,4398;\; s_2 \approx 0,663$). Phân xưởng 2 phân tán ít hơn.<br>
+                    • <b>Bài 3.7 (Chạy 100m, $[10;10,3), [10,3;10,6), [10,6;10,9), [10,9;11,2)$):</b> VĐV A ($2, 10, 5, 3;\; n=20$) có $\overline{x}_A = 10,585;\; s_A \approx 0,247$; VĐV B ($3, 7, 9, 6;\; n=25$) có $\overline{x}_B = 10,666;\; s_B \approx 0,287$. Vì $s_A < s_B$, <b>VĐV A có thành tích ổn định hơn</b>.
+                </div>
+
+                <div class="tip-box tip-green" style="margin-bottom: 0;">
+                    <span class="tip-title">🏪 Bài 3.6 &amp; Bài 3.8 (Đường kính nhân tế bào &amp; Khi nào nên dùng $s$):</span>
+                    • <b>Bài 3.6 ($n=20$):</b> $[4,5;5):3, [5;5,5):8, [5,5;6):7, [6;6,5):2 \Rightarrow \overline{x} = 5,45\;\mu\text{m}$, $s^2 = 0,185 \Rightarrow s \approx 0,43\;\mu\text{m}$.<br>
+                    • <b>Bài 3.8:</b> a) Hai trường THPT chất lượng tương đương $\Rightarrow$ <b>Nên dùng</b> vì trung bình gần nhau. b) Cửa hàng bán lẻ và siêu thị $\Rightarrow$ <b>Không nên dùng trực tiếp</b> vì doanh thu trung bình chênh lệch rất lớn.
+                </div>
+            </div>
+            <div class="theory-illu">
+                <canvas id="canvasT4" width="290" height="290"></canvas>
+                <div class="mini-3d-bar">
+                    <button class="mini-btn active" id="btnT4_0" onclick="setMiniT4(0)">PX 1 ($s_1\approx 0,70$)</button>
+                    <button class="mini-btn" id="btnT4_1" onclick="setMiniT4(1)">PX 2 ($s_2\approx 0,66$)</button>
+                </div>
+                <span>Bài 3.5 SGK: Tuổi thọ linh kiện Phân xưởng 2 tập trung ở $[2,5;3)$ nhiều hơn nên $s_2 < s_1$</span>
+            </div>
+        </div>
+ 
+    </div>
+ 
+    <div id="output" class="box" style="display: none;">
+        <h2 style="text-align: center; margin-bottom: 15px;">ĐỀ KIỂM TRA ĐÁNH GIÁ NĂNG LỰC - BÀI 10: PHƯƠNG SAI VÀ ĐỘ LỆCH CHUẨN</h2>
+        <div class="scroll-area" id="test-content"></div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="submit-btn" onclick="checkAnswers()" id="submitBtn" style="display:none;">NỘP BÀI &amp; CHẤM ĐIỂM</button>
+        </div>
+        <h3 id="score-display" style="text-align: center; color: #0056b3; margin-top: 15px;"></h3>
+        <div id="advice-display" class="advice-box"></div>
+    </div>
+ 
+    <script>
+        // ================= HÀM TÍNH PHƯƠNG SAI & ĐỘ LỆCH CHUẨN MẪU GHÉP NHÓM =================
+        function computeVarianceStats(edges, freqs) {
+            let n = freqs.reduce((a, b) => a + b, 0);
+            let k = freqs.length;
+            let midpoints = [];
+            for (let i = 0; i < k; i++) {
+                midpoints.push((edges[i] + edges[i + 1]) / 2);
+            }
+            let mean = 0;
+            for (let i = 0; i < k; i++) {
+                mean += freqs[i] * midpoints[i];
+            }
+            mean = n > 0 ? mean / n : 0;
+
+            let varSum = 0;
+            for (let i = 0; i < k; i++) {
+                varSum += freqs[i] * Math.pow(midpoints[i] - mean, 2);
+            }
+            let variance = n > 0 ? varSum / n : 0;
+            let std = Math.sqrt(variance);
+            let sHat2 = n > 1 ? varSum / (n - 1) : variance;
+            let sHat = Math.sqrt(sHat2);
+            let cv = mean !== 0 ? std / Math.abs(mean) : 0;
+
+            return { n, midpoints, mean, variance, std, sHat2, sHat, cv };
+        }
+
+        function fmtNum(v, dec = 2) {
+            let rounded = Number(v.toFixed(dec));
+            if (Object.is(rounded, -0)) rounded = 0;
+            return String(rounded).replace('.', ',');
+        }
+
+        // ================= DỮ LIỆU 4 MÔ HÌNH SGK BÀI 10 =================
+        const mainDatasets = [
+            {
+                title: "Thay đổi cân nặng sau 3 tháng (kg)",
+                edges: [-1, 0, 1, 2, 3, 4],
+                unit: "kg",
+                series: [
+                    { name: "Người nam (n=15)", freqs: [2, 3, 5, 3, 2], color: "rgba(0, 86, 179, 0.72)" },
+                    { name: "Người nữ (n=30)", freqs: [2, 7, 12, 7, 2], color: "rgba(232, 62, 140, 0.72)" }
+                ],
+                caption: "Ví dụ 1 SGK: Nam ($\\overline{x}_1=1,5;\\; s_1^2=1,467;\\; s_1\\approx 1,21$) và Nữ ($\\overline{x}_2=1,5;\\; s_2^2=1;\\; s_2=1$)"
+            },
+            {
+                title: "Số tiền thu được hằng tháng trong 60 tháng (triệu đồng)",
+                edges: [5, 10, 15, 20, 25, 30],
+                unit: "triệu đồng",
+                series: [
+                    { name: "Lĩnh vực A", freqs: [5, 10, 30, 10, 5], color: "rgba(40, 167, 69, 0.72)" },
+                    { name: "Lĩnh vực B", freqs: [20, 5, 10, 5, 20], color: "rgba(255, 152, 0, 0.75)" }
+                ],
+                caption: "Ví dụ 2 SGK: Lĩnh vực A ($\\overline{x}_A=17,5;\\; s_A=5$) ít rủi ro hơn Lĩnh vực B ($\\overline{x}_B=17,5;\\; s_B\\approx 8,42$)"
+            },
+            {
+                title: "Lợi nhuận hằng tháng trong 20 tháng (triệu đồng)",
+                edges: [10, 20, 30, 40, 50, 60],
+                unit: "triệu đồng",
+                series: [
+                    { name: "Nhà đầu tư nhỏ", freqs: [2, 4, 8, 4, 2], color: "rgba(0, 86, 179, 0.72)" },
+                    { name: "Nhà đầu tư lớn ([510;560))", freqs: [4, 3, 6, 3, 4], color: "rgba(111, 66, 193, 0.72)" }
+                ],
+                customEdgesSeries: [
+                    { edges: [10, 20, 30, 40, 50, 60], freqs: [2, 4, 8, 4, 2], name: "Nhà đầu tư nhỏ", color: "rgba(0, 86, 179, 0.72)" },
+                    { edges: [510, 520, 530, 540, 550, 560], freqs: [4, 3, 6, 3, 4], name: "Nhà đầu tư lớn", color: "rgba(111, 66, 193, 0.72)" }
+                ],
+                caption: "Ví dụ 3 SGK: Trung bình chênh lệch lớn ($35$ và $535$ triệu đồng) nên không nên dùng trực tiếp $s$ so sánh rủi ro"
+            },
+            {
+                title: "Đo độ ẩm không khí 20 lần (%)",
+                edges: [52.0, 52.1, 52.2, 52.3, 52.4, 52.5],
+                unit: "%",
+                series: [
+                    { name: "Mẫu đo độ ẩm (n=20)", freqs: [1, 5, 8, 4, 2], color: "rgba(23, 162, 184, 0.75)" }
+                ],
+                caption: "Mở đầu & Vận dụng SGK: $\\overline{x}=52,25\\%$, $s^2=0,0105$, $s\\approx 0,1025 < 0,15 \\Rightarrow$ Máy ổn định, không cần sửa"
+            }
+        ];
+
+        let mainState = {
+            mode: 0,
+            subIdx: 0,
+            showMean: true,
+            showStd: true,
+            showMidpoints: false
+        };
+
+        // ================= HÀM VẼ BIỂU ĐỒ TẦN SỐ + ĐƯỜNG TRUNG BÌNH + VÙNG [x̄ - s; x̄ + s] =================
+        function drawVarianceChart(canvas, edges, freqs, options = {}) {
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const st = computeVarianceStats(edges, freqs);
+            const compact = !!options.compact;
+            const padL = compact ? 36 : 52;
+            const padR = compact ? 22 : 42;
+            const padT = compact ? 54 : 74;
+            const padB = compact ? 38 : 48;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const xMin = edges[0], xMax = edges[edges.length - 1];
+            const maxF = Math.max(...freqs, 1) * 1.15;
+
+            const toX = (val) => padL + ((val - xMin) / (xMax - xMin)) * plotW;
+            const toY = (f) => padT + plotH - (f / maxF) * plotH;
+
+            if (options.title) {
+                ctx.save();
+                ctx.font = compact ? "bold 11.5px 'Segoe UI'" : "bold 13.5px 'Segoe UI'";
+                ctx.fillStyle = "#004085";
+                ctx.textAlign = "center";
+                ctx.fillText(options.title, W / 2, compact ? 16 : 20);
+                ctx.restore();
+            }
+
+            // Lưới ngang
+            ctx.save();
+            ctx.strokeStyle = "#e9ecef";
+            ctx.lineWidth = 1;
+            let gridSteps = compact ? 3 : 4;
+            for (let g = 0; g <= gridSteps; g++) {
+                let y = padT + (plotH * g) / gridSteps;
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(W - padR, y);
+                ctx.stroke();
+                let fVal = Math.round(maxF * (1 - g / gridSteps));
+                ctx.fillStyle = "#666";
+                ctx.font = compact ? "10px 'Segoe UI'" : "11px 'Segoe UI'";
+                ctx.textAlign = "right";
+                ctx.fillText(fVal, padL - 6, y + 4);
+            }
+            ctx.restore();
+
+            // Vùng [x̄ - s; x̄ + s] nền xanh nhạt
+            if (options.showStd !== false) {
+                let xLow = Math.max(padL, toX(st.mean - st.std));
+                let xHigh = Math.min(W - padR, toX(st.mean + st.std));
+                ctx.save();
+                ctx.fillStyle = "rgba(40, 167, 69, 0.14)";
+                ctx.fillRect(xLow, padT, Math.max(2, xHigh - xLow), plotH);
+
+                // Thanh biểu diễn khoảng [x̄ - s; x̄ + s] ở phía trên
+                let yBand = compact ? 43 : 56;
+                ctx.fillStyle = "rgba(40, 167, 69, 0.25)";
+                ctx.strokeStyle = "#28a745";
+                ctx.lineWidth = 2;
+                ctx.fillRect(xLow, yBand - 6, Math.max(2, xHigh - xLow), 12);
+                ctx.strokeRect(xLow, yBand - 6, Math.max(2, xHigh - xLow), 12);
+
+                ctx.fillStyle = "#155724";
+                ctx.font = compact ? "bold 10px 'Segoe UI'" : "bold 11.5px 'Segoe UI'";
+                ctx.textAlign = "center";
+                let bandText = compact
+                    ? `s²=${fmtNum(st.variance, 3)} | s≈${fmtNum(st.std, 2)}`
+                    : `s² = ${fmtNum(st.variance, 3)} | Độ lệch chuẩn s ≈ ${fmtNum(st.std, 3)}`;
+                ctx.fillText(bandText, Math.min(W - padR - 55, Math.max(padL + 55, (xLow + xHigh) / 2)), yBand - 9);
+                ctx.restore();
+            }
+
+            // Vẽ các cột tần số
+            const barColor = options.barColor || "rgba(0, 86, 179, 0.72)";
+            for (let i = 0; i < freqs.length; i++) {
+                let x1 = toX(edges[i]);
+                let x2 = toX(edges[i + 1]);
+                let y = toY(freqs[i]);
+                let h = padT + plotH - y;
+
+                ctx.save();
+                ctx.fillStyle = freqs[i] > 0 ? barColor : "rgba(220,220,220,0.35)";
+                ctx.fillRect(x1 + 1, y, Math.max(2, x2 - x1 - 2), h);
+                ctx.strokeStyle = "#003d82";
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(x1 + 1, y, Math.max(2, x2 - x1 - 2), h);
+
+                ctx.fillStyle = freqs[i] > 0 ? "#111" : "#999";
+                ctx.font = compact ? "bold 10px 'Segoe UI'" : "bold 11.5px 'Segoe UI'";
+                ctx.textAlign = "center";
+                ctx.fillText(freqs[i], (x1 + x2) / 2, Math.max(padT + 10, y - 5));
+
+                if (options.showMidpoints) {
+                    let xm = toX(st.midpoints[i]);
+                    ctx.fillStyle = "#ffc107";
+                    ctx.strokeStyle = "#856404";
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(xm, padT + plotH, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Đường thẳng đứng số trung bình x̄
+            if (options.showMean !== false) {
+                let xMean = toX(st.mean);
+                let yMeanTop = compact ? 27 : 34;
+                ctx.save();
+                ctx.setLineDash([5, 3]);
+                ctx.strokeStyle = "#dc3545";
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(xMean, yMeanTop);
+                ctx.lineTo(xMean, padT + plotH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#dc3545";
+                ctx.font = compact ? "bold 10.5px 'Segoe UI'" : "bold 12px 'Segoe UI'";
+                ctx.textAlign = "center";
+                ctx.fillText(`x̄ = ${fmtNum(st.mean, 2)}`, xMean, yMeanTop - 4);
+                ctx.restore();
+            }
+
+            // Trục tọa độ
+            ctx.save();
+            ctx.strokeStyle = "#222";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT - 4);
+            ctx.lineTo(padL, padT + plotH);
+            ctx.lineTo(W - padR + 6, padT + plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = "#222";
+            ctx.font = compact ? "9.5px 'Segoe UI'" : "bold 10.5px 'Segoe UI'";
+            ctx.textAlign = "center";
+            edges.forEach(e => {
+                let xe = toX(e);
+                ctx.beginPath();
+                ctx.moveTo(xe, padT + plotH);
+                ctx.lineTo(xe, padT + plotH + 4);
+                ctx.stroke();
+                let lbl = Number.isInteger(e) ? String(e) : String(e).replace('.', ',');
+                ctx.fillText(lbl, xe, padT + plotH + 16);
+            });
+
+            if (!compact) {
+                ctx.fillStyle = "#555";
+                ctx.font = "italic 11px 'Segoe UI'";
+                ctx.textAlign = "center";
+                ctx.fillText(options.unit ? `Giá trị (${options.unit})` : "Giá trị", padL + plotW / 2, H - 10);
+            }
+            ctx.restore();
+        }
+
+        function renderMainChart() {
+            const canvas = document.getElementById('mainChartCanvas');
+            if (!canvas) return;
+            const ds = mainDatasets[mainState.mode];
+            const sIdx = mainState.subIdx % ds.series.length;
+            const ser = ds.series[sIdx];
+            const edgesToUse = ds.customEdgesSeries ? ds.customEdgesSeries[sIdx].edges : ds.edges;
+            const freqsToUse = ds.customEdgesSeries ? ds.customEdgesSeries[sIdx].freqs : ser.freqs;
+
+            drawVarianceChart(canvas, edgesToUse, freqsToUse, {
+                title: `${ds.title} — ${ser.name}`,
+                unit: ds.unit,
+                barColor: ser.color,
+                showMean: mainState.showMean,
+                showStd: mainState.showStd,
+                showMidpoints: mainState.showMidpoints,
+                compact: false
+            });
+
+            let subBtn = document.getElementById('btnToggleSubDataset');
+            if (subBtn) {
+                if (ds.series.length > 1) {
+                    subBtn.style.opacity = "1";
+                    subBtn.innerText = `🔄 Đang xem: ${ser.name} (Bấm đổi mẫu)`;
+                    subBtn.classList.add('running');
+                } else {
+                    subBtn.style.opacity = "0.65";
+                    subBtn.innerText = `📌 Đang xem: ${ser.name}`;
+                    subBtn.classList.remove('running');
+                }
+            }
+        }
+
+        function setMainMode(m) {
+            mainState.mode = m;
+            mainState.subIdx = 0;
+            for (let i = 0; i < 4; i++) {
+                let btn = document.getElementById('modeBtn' + i);
+                if (btn) btn.classList.toggle('active', i === m);
+            }
+            let cap = document.getElementById('mainChartCaption');
+            cap.innerHTML = mainDatasets[m].caption;
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([cap]).catch(() => {});
+            }
+            renderMainChart();
+        }
+
+        function toggleSubDataset() {
+            const ds = mainDatasets[mainState.mode];
+            if (ds.series.length > 1) {
+                mainState.subIdx = (mainState.subIdx + 1) % ds.series.length;
+                renderMainChart();
+            }
+        }
+
+        function toggleOption(opt) {
+            mainState[opt] = !mainState[opt];
+            const mapBtn = { showMean: 'btnShowMean', showStd: 'btnShowStd', showMidpoints: 'btnShowMidpoints' };
+            let btn = document.getElementById(mapBtn[opt]);
+            if (btn) btn.classList.toggle('active-opt', mainState[opt]);
+            renderMainChart();
+        }
+
+        function resetMainView() {
+            mainState.subIdx = 0;
+            mainState.showMean = true;
+            mainState.showStd = true;
+            mainState.showMidpoints = false;
+            document.getElementById('btnShowMean').classList.add('active-opt');
+            document.getElementById('btnShowStd').classList.add('active-opt');
+            document.getElementById('btnShowMidpoints').classList.remove('active-opt');
+            renderMainChart();
+        }
+
+        // ================= 4 CANVAS MINI CHO 4 MỤC LÝ THUYẾT =================
+        function setMiniT1(idx) {
+            document.getElementById('btnT1_0').classList.toggle('active', idx === 0);
+            document.getElementById('btnT1_1').classList.toggle('active', idx === 1);
+            const c = document.getElementById('canvasT1');
+            drawVarianceChart(c, [-1, 0, 1, 2, 3, 4], idx === 0 ? [2, 3, 5, 3, 2] : [2, 7, 12, 7, 2], {
+                title: idx === 0 ? "Người nam (n=15)" : "Người nữ (n=30)",
+                barColor: idx === 0 ? "rgba(0, 86, 179, 0.72)" : "rgba(232, 62, 140, 0.72)",
+                showMean: true, showStd: true, showMidpoints: true, compact: true
+            });
+        }
+
+        function setMiniT2(idx) {
+            document.getElementById('btnT2_0').classList.toggle('active', idx === 0);
+            document.getElementById('btnT2_1').classList.toggle('active', idx === 1);
+            const c = document.getElementById('canvasT2');
+            drawVarianceChart(c, [5, 10, 15, 20, 25, 30], idx === 0 ? [5, 10, 30, 10, 5] : [20, 5, 10, 5, 20], {
+                title: idx === 0 ? "Lĩnh vực A (ít rủi ro)" : "Lĩnh vực B (rủi ro hơn)",
+                barColor: idx === 0 ? "rgba(40, 167, 69, 0.72)" : "rgba(255, 152, 0, 0.75)",
+                showMean: true, showStd: true, compact: true
+            });
+        }
+
+        function setMiniT3(idx) {
+            document.getElementById('btnT3_0').classList.toggle('active', idx === 0);
+            document.getElementById('btnT3_1').classList.toggle('active', idx === 1);
+            const c = document.getElementById('canvasT3');
+            if (idx === 0) {
+                drawVarianceChart(c, [52.0, 52.1, 52.2, 52.3, 52.4, 52.5], [1, 5, 8, 4, 2], {
+                    title: "Độ ẩm 20 lần đo (%)",
+                    barColor: "rgba(23, 162, 184, 0.75)",
+                    showMean: true, showStd: true, compact: true
+                });
+            } else {
+                drawVarianceChart(c, [10.2, 10.4, 10.6, 10.8, 11.0], [3, 7, 8, 2], {
+                    title: "Chạy 100m (giây)",
+                    barColor: "rgba(0, 86, 179, 0.72)",
+                    showMean: true, showStd: true, compact: true
+                });
+            }
+        }
+
+        function setMiniT4(idx) {
+            document.getElementById('btnT4_0').classList.toggle('active', idx === 0);
+            document.getElementById('btnT4_1').classList.toggle('active', idx === 1);
+            const c = document.getElementById('canvasT4');
+            drawVarianceChart(c, [1.5, 2.0, 2.5, 3.0, 3.5, 4.0], idx === 0 ? [9, 4, 13, 8, 6] : [8, 2, 20, 7, 3], {
+                title: idx === 0 ? "Phân xưởng 1 (n=40)" : "Phân xưởng 2 (n=40)",
+                barColor: idx === 0 ? "rgba(0, 86, 179, 0.70)" : "rgba(40, 167, 69, 0.72)",
+                showMean: true, showStd: true, compact: true
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderMainChart();
+            setMiniT1(0);
+            setMiniT2(0);
+            setMiniT3(0);
+            setMiniT4(0);
+        });
+
+        // --- HỆ THỐNG ĐIỀU KHIỂN GIAO DIỆN ---
+        let currentFontSize = 14; let currentIlluSize = 290; let isExpanded = false;
+        function changeFontSize(delta) { currentFontSize += delta; if (currentFontSize < 10) currentFontSize = 10; if (currentFontSize > 32) currentFontSize = 32; document.documentElement.style.setProperty('--font-size', currentFontSize + 'pt'); document.getElementById('font-size-display').innerText = currentFontSize + 'pt'; }
+        function changeIlluSize(delta) { currentIlluSize += delta; if (currentIlluSize < 160) currentIlluSize = 160; if (currentIlluSize > 550) currentIlluSize = 550; document.documentElement.style.setProperty('--illu-size', currentIlluSize + 'px'); document.getElementById('illu-size-display').innerText = currentIlluSize + 'px'; }
+        function toggleWidth() { isExpanded = !isExpanded; document.body.style.maxWidth = isExpanded ? '100%' : '980px'; }
+        function toggleFullScreen() { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(err => { alert(err.message); }); } else { if (document.exitFullscreen) { document.exitFullscreen(); } } }
+ 
+        // --- BỘ NHỚ LÕI & HÀM BỔ TRỢ SINH ĐỀ ---
+        let questionCounter = 1;
+        function shuffle(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } return array; }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function buildHtmlTable(labelX, labelY, edges, freqs) {
+            let html = `<div class="table-responsive"><table class="data-table"><tr><th>${labelX}</th>`;
+            for (let i = 0; i < freqs.length; i++) {
+                let e1 = String(edges[i]).replace('.', ',');
+                let e2 = String(edges[i + 1]).replace('.', ',');
+                html += `<td>$[${e1};\\; ${e2})$</td>`;
+            }
+            html += `</tr><tr><th>${labelY}</th>`;
+            for (let i = 0; i < freqs.length; i++) html += `<td>${freqs[i]}</td>`;
+            html += `</tr></table></div>`;
+            return html;
+        }
+
+        // ================= SINH CÂU HỎI TRẮC NGHIỆM 4 ĐÁP ÁN (DẠNG 1) =================
+        function genT1_GiaTriDaiDienVaTrungBinh() {
+            let step = [2, 4, 10][randInt(0, 2)];
+            let a0 = randInt(1, 5) * step;
+            let edges = [a0, a0 + step, a0 + 2*step, a0 + 3*step, a0 + 4*step];
+            let freqs = [randInt(2, 6), randInt(4, 10), randInt(6, 12), randInt(2, 6)];
+            let st = computeVarianceStats(edges, freqs);
+            let tbl = buildHtmlTable("Nhóm", "Tần số", edges, freqs);
+            let qText = `Cho mẫu số liệu ghép nhóm sau:${tbl}Số trung bình $\\overline{x}$ của mẫu số liệu ghép nhóm trên bằng:`;
+
+            let ans = `$${fmtNum(st.mean, 2)}$`;
+            let w1 = `$${fmtNum(st.mean + step / 2, 2)}$`;
+            let w2 = `$${fmtNum(st.mean - step / 2, 2)}$`;
+            let w3 = `$${fmtNum(st.midpoints[1], 2)}$`;
+            if (w3 === ans || w3 === w1 || w3 === w2) w3 = `$${fmtNum(st.midpoints[2], 2)}$`;
+
+            let opts = shuffle([{t: ans, v: true}, {t: w1, v: false}, {t: w2, v: false}, {t: w3, v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_TinhPhuongSai() {
+            // Mẫu đối xứng 3 nhóm [a-h; a), [a; a+h), [a+h; a+2h) với tần số [m, k, m] -> n = 2m + k, x̄ = a + 0.5h
+            // (x1 - x̄)^2 = h^2, (x2 - x̄)^2 = 0, (x3 - x̄)^2 = h^2 => s^2 = (2m * h^2) / (2m + k)
+            let presets = [
+                { h: 2, a0: 10, freqs: [3, 4, 3], varExact: 1.2 },      // 2*3*4 / 10 = 2.4 -> wait: 2*3*4 / 10 = 2.4
+                { h: 2, a0: 10, freqs: [2, 6, 2], varExact: 1.6 },      // 2*2*4 / 10 = 1.6
+                { h: 4, a0: 20, freqs: [3, 4, 3], varExact: 9.6 },      // 2*3*16 / 10 = 9.6
+                { h: 2, a0: 4,  freqs: [5, 10, 5], varExact: 2.0 },     // 2*5*4 / 20 = 2.0
+                { h: 5, a0: 10, freqs: [4, 2, 4], varExact: 20.0 }      // 2*4*25 / 10 = 20.0
+            ];
+            let p = presets[randInt(0, presets.length - 1)];
+            let edges = [p.a0, p.a0 + p.h, p.a0 + 2*p.h, p.a0 + 3*p.h];
+            let st = computeVarianceStats(edges, p.freqs);
+            let tbl = buildHtmlTable("Nhóm", "Tần số", edges, p.freqs);
+            let qText = `Cho mẫu số liệu ghép nhóm sau:${tbl}Phương sai $s^2$ của mẫu số liệu ghép nhóm trên bằng:`;
+
+            let ans = `$${fmtNum(st.variance, 2)}$`;
+            let w1 = `$${fmtNum(st.std, 2)}$`;
+            let w2 = `$${fmtNum(st.variance + 1, 2)}$`;
+            let w3 = `$${fmtNum(Math.max(0.5, st.variance - 0.8), 2)}$`;
+            let opts = shuffle([{t: ans, v: true}, {t: w1, v: false}, {t: w2, v: false}, {t: w3, v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_DoLechChuanTuPhuongSai() {
+            let s2List = [
+                { s2: 0.04, s: 0.2 },
+                { s2: 0.09, s: 0.3 },
+                { s2: 0.25, s: 0.5 },
+                { s2: 1.44, s: 1.2 },
+                { s2: 2.25, s: 1.5 },
+                { s2: 6.25, s: 2.5 }
+            ];
+            let item = s2List[randInt(0, s2List.length - 1)];
+            let qText = `Một mẫu số liệu ghép nhóm có phương sai $s^2 = ${fmtNum(item.s2, 2)}$. Độ lệch chuẩn $s$ của mẫu số liệu ghép nhóm đó bằng:`;
+            let ans = `$${fmtNum(item.s, 2)}$`;
+            let w1 = `$${fmtNum(item.s2, 2)}$`;
+            let w2 = `$${fmtNum(item.s2 * item.s2, 2)}$`;
+            let w3 = `$${fmtNum(item.s + 0.5, 2)}$`;
+            let opts = shuffle([{t: ans, v: true}, {t: w1, v: false}, {t: w2, v: false}, {t: w3, v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_SoSanhRuiRoVaPhanTan() {
+            let sA = (randInt(25, 45) / 10);
+            let sB = Number((sA + randInt(15, 40) / 10).toFixed(1));
+            let meanVal = randInt(15, 30);
+            let qText = `Thống kê lợi nhuận hằng tháng (cùng mức trung bình $\\overline{x} = ${meanVal}$ triệu đồng) của hai phương án đầu tư $A$ và $B$, ta được độ lệch chuẩn tương ứng là $s_A = ${fmtNum(sA, 1)}$ và $s_B = ${fmtNum(sB, 1)}$. Nhận xét nào sau đây là đúng?`;
+            let ans = "Đầu tư vào phương án $B$ có mức độ phân tán lợi nhuận lớn hơn và rủi ro hơn phương án $A$.";
+            let w1 = "Đầu tư vào phương án $A$ có mức độ phân tán lợi nhuận lớn hơn và rủi ro hơn phương án $B$.";
+            let w2 = "Hai phương án $A$ và $B$ có mức độ rủi ro hoàn toàn như nhau.";
+            let w3 = "Phương án $B$ luôn cho lợi nhuận tháng cao hơn phương án $A$.";
+            let opts = shuffle([{t: ans, v: true}, {t: w1, v: false}, {t: w2, v: false}, {t: w3, v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${qText}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        function genT1_LyThuyetVaCV() {
+            let bank = [
+                {
+                    q: "Phát biểu nào sau đây là <b>đúng</b> về phương sai và độ lệch chuẩn của mẫu số liệu ghép nhóm?",
+                    a: "Độ lệch chuẩn có cùng đơn vị với mẫu số liệu; độ lệch chuẩn càng lớn thì mẫu số liệu càng phân tán.",
+                    w: [
+                        "Phương sai luôn nhỏ hơn hoặc bằng độ lệch chuẩn trong mọi mẫu số liệu.",
+                        "Độ lệch chuẩn bằng bình phương của phương sai.",
+                        "Độ lệch chuẩn không phụ thuộc vào giá trị đại diện của các nhóm."
+                    ]
+                },
+                {
+                    q: "Khi nào ta <b>không nên</b> dùng trực tiếp phương sai hay độ lệch chuẩn để so sánh mức độ rủi ro của hai phương án đầu tư?",
+                    a: "Khi lợi nhuận trung bình của hai phương án đầu tư khác nhau rất nhiều.",
+                    w: [
+                        "Khi cỡ mẫu của hai phương án đầu tư bằng nhau.",
+                        "Khi các nhóm dữ liệu có độ dài bằng nhau.",
+                        "Khi số trung bình của hai phương án bằng nhau."
+                    ]
+                },
+                {
+                    q: "Công thức tính hệ số biến thiên $CV$ của mẫu số liệu (khi so sánh hai mẫu có giá trị trung bình khác nhau rất nhiều hoặc khác đơn vị đo) là:",
+                    a: "$CV = \\dfrac{s}{\\overline{x}}$.",
+                    w: [
+                        "$CV = s \\cdot \\overline{x}$.",
+                        "$CV = \\dfrac{\\overline{x}}{s}$.",
+                        "$CV = s^2 - \\overline{x}$."
+                    ]
+                }
+            ];
+            let item = bank[randInt(0, bank.length - 1)];
+            let opts = shuffle([{t: item.a, v: true}, {t: item.w[0], v: false}, {t: item.w[1], v: false}, {t: item.w[2], v: false}]);
+            let html = `<div class="question type1-q"><div><b>Câu ${questionCounter++}:</b> ${item.q}</div><ul class="options">`;
+            let labels = ['A', 'B', 'C', 'D'];
+            opts.forEach((opt, idx) => { html += `<li><label><input type="radio" name="q1_${questionCounter}" value="${opt.v}"> <b>${labels[idx]}.</b> ${opt.t}</label></li>`; });
+            return html + `</ul></div>`;
+        }
+
+        // ================= SINH CÂU HỎI TRẮC NGHIỆM ĐÚNG/SAI (DẠNG 2) =================
+        function genT2_ThayDoiCanNang() {
+            let tbl = `<div class="table-responsive"><table class="data-table">
+                <tr><th>Thay đổi cân nặng (kg)</th><td>$[-1; 0)$</td><td>$[0; 1)$</td><td>$[1; 2)$</td><td>$[2; 3)$</td><td>$[3; 4)$</td></tr>
+                <tr><th>Số người nam</th><td>2</td><td>3</td><td>5</td><td>3</td><td>2</td></tr>
+                <tr><th>Số người nữ</th><td>2</td><td>7</td><td>12</td><td>7</td><td>2</td></tr>
+            </table></div>`;
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Ví dụ 1 SGK) Theo dõi sự thay đổi cân nặng sau ba tháng áp dụng chế độ ăn kiêng của một nhóm người nam và người nữ, ta có bảng số liệu sau:${tbl}Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Giá trị đại diện của nhóm $[1; 2)$ là $1,5$.`, v: "true" },
+                { s: `Thay đổi cân nặng trung bình của người nam và người nữ đều bằng $1,5\\text{ kg}$.`, v: "true" },
+                { s: `Độ lệch chuẩn của mẫu số liệu về thay đổi cân nặng của người nữ là $s_2 = 1$.`, v: "true" },
+                { s: `Sau ba tháng, sự biến động về thay đổi cân nặng của người nữ nhiều hơn của người nam.`, v: "false" }
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        function genT2_DauTuLinhVucAB() {
+            let tbl = `<div class="table-responsive"><table class="data-table">
+                <tr><th>Số tiền (triệu đồng)</th><td>$[5; 10)$</td><td>$[10; 15)$</td><td>$[15; 20)$</td><td>$[20; 25)$</td><td>$[25; 30)$</td></tr>
+                <tr><th>Số tháng lĩnh vực A</th><td>5</td><td>10</td><td>30</td><td>10</td><td>5</td></tr>
+                <tr><th>Số tháng lĩnh vực B</th><td>20</td><td>5</td><td>10</td><td>5</td><td>20</td></tr>
+            </table></div>`;
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Ví dụ 2 SGK) Thống kê số tiền thu được mỗi tháng trong vòng $60$ tháng khi đầu tư vào hai lĩnh vực $A$ và $B$ cho kết quả như sau:${tbl}Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Số tiền trung bình thu được mỗi tháng ở cả hai lĩnh vực $A$ và $B$ đều bằng $17,5$ triệu đồng.`, v: "true" },
+                { s: `Độ lệch chuẩn của mẫu số liệu ở lĩnh vực $A$ là $s_A = 5$.`, v: "true" },
+                { s: `Độ lệch chuẩn ở lĩnh vực $B$ nhỏ hơn ở lĩnh vực $A$.`, v: "false" },
+                { s: `Đầu tư vào lĩnh vực $B$ "rủi ro" hơn đầu tư vào lĩnh vực $A$.`, v: "true" }
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        function genT2_DoAmKhongKhi() {
+            let tbl = buildHtmlTable("Độ ẩm (%)", "Tần số", [52.0, 52.1, 52.2, 52.3, 52.4, 52.5], [1, 5, 8, 4, 2]);
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Tình huống mở đầu &amp; Vận dụng SGK) Để kiểm tra độ ổn định của máy đo độ ẩm không khí, người ta đo $20$ lần và thu được bảng số liệu ghép nhóm sau:${tbl}Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Số trung bình của mẫu số liệu ghép nhóm trên là $\\overline{x} = 52,25\\ (\\%)$.`, v: "true" },
+                { s: `Phương sai của mẫu số liệu ghép nhóm trên là $s^2 = 0,0105$.`, v: "true" },
+                { s: `Độ lệch chuẩn của mẫu số liệu lớn hơn $0,15$.`, v: "false" },
+                { s: `Theo quy ước của bài toán, không cần đưa máy đo này đi sửa chữa.`, v: "true" }
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        function genT2_Chay100mLuyenTap() {
+            let tbl = buildHtmlTable("Thời gian (giây)", "Tần số", [10.2, 10.4, 10.6, 10.8, 11.0], [3, 7, 8, 2]);
+            let html = `<div class="question type2-q"><div><b>Câu ${questionCounter++}:</b> (Luyện tập SGK) Một vận động viên chạy cự li $100\\text{ m}$ ghi lại thời gian luyện tập như sau:${tbl}Xét tính đúng sai của các mệnh đề sau:</div>`;
+            html += `<div class="table-responsive"><table class="tf-table"><tbody>`;
+            let statements = [
+                { s: `Cỡ mẫu của bảng số liệu trên là $n = 20$.`, v: "true" },
+                { s: `Thời gian chạy trung bình của vận động viên là $\\overline{x} = 10,59$ giây.`, v: "true" },
+                { s: `Phương sai của mẫu số liệu ghép nhóm là $s^2 = 0,0279$.`, v: "true" },
+                { s: `Độ lệch chuẩn của mẫu số liệu xấp xỉ bằng $0,528$ giây.`, v: "false" }
+            ];
+            let labels = ['a', 'b', 'c', 'd'];
+            statements.forEach((stmt, i) => {
+                html += `<tr data-ans="${stmt.v}"><td><b>${labels[i]})</b> ${stmt.s}</td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="true"> Đúng</label></td>
+                <td style="width: 100px;"><label><input type="radio" name="q2_${questionCounter}_${i}" value="false"> Sai</label></td>
+                <td style="width: 140px;"><span class="feedback"></span></td></tr>`;
+            });
+            return html + `</tbody></table></div></div>`;
+        }
+
+        // ================= SINH CÂU HỎI TRẢ LỜI NGẮN (DẠNG 3) =================
+        function genT3_TinhPhuongSaiChinhXac() {
+            // Tạo bảng 3 nhóm [a0, a0+h), [a0+h, a0+2h), [a0+2h, a0+3h) với tần số [m, m, m] -> n = 3m
+            // x̄ = a0 + 1.5h; (x1-x̄)^2 = 2.25h^2, (x2-x̄)^2 = 0.25h^2, (x3-x̄)^2 = 2.25h^2
+            // s^2 = (4.75 * h^2) / 3. Chọn h = 6 -> h^2 = 36 -> 4.75 * 36 / 3 = 4.75 * 12 = 57!
+            let hList = [2, 4, 6];
+            let h = hList[randInt(0, hList.length - 1)];
+            let a0 = randInt(2, 8) * 2;
+            let m = randInt(3, 8);
+            let edges = [a0, a0 + h, a0 + 2*h, a0 + 3*h];
+            let freqs = [m, m, m];
+            let st = computeVarianceStats(edges, freqs);
+            let ans = Number(st.variance.toFixed(2));
+            let tbl = buildHtmlTable("Nhóm", "Tần số", edges, freqs);
+            return `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> Cho mẫu số liệu ghép nhóm sau:${tbl}Tính phương sai $s^2$ của mẫu số liệu ghép nhóm trên (làm tròn kết quả đến hàng phần trăm nếu cần).</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${ans}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+        }
+
+        function genT3_TinhTrungBinhNhom() {
+            let step = [2, 5, 10][randInt(0, 2)];
+            let a0 = randInt(1, 5) * step;
+            let edges = [a0, a0 + step, a0 + 2*step, a0 + 3*step, a0 + 4*step];
+            let freqs = [randInt(2, 6), randInt(4, 8), randInt(4, 8), randInt(2, 6)];
+            let st = computeVarianceStats(edges, freqs);
+            let ans = Number(st.mean.toFixed(2));
+            let tbl = buildHtmlTable("Nhóm", "Tần số", edges, freqs);
+            return `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> Cho mẫu số liệu ghép nhóm sau:${tbl}Tính số trung bình $\\overline{x}$ của mẫu số liệu ghép nhóm trên (làm tròn đến hàng phần trăm nếu cần).</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${ans}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+        }
+
+        function genT3_TinhDoLechChuanLamTron() {
+            let edges = [4.5, 5.0, 5.5, 6.0, 6.5];
+            let freqs = [3, 8, 7, 2];
+            let st = computeVarianceStats(edges, freqs);
+            let ans = Number(st.std.toFixed(2)); // 0.43
+            let tbl = buildHtmlTable("Đường kính ($\\mu\\text{m}$)", "Số học sinh", edges, freqs);
+            return `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> (Tương tự Bài 3.6 SGK) Kết quả đo đường kính của một nhân tế bào của $20$ học sinh được cho trong bảng sau:${tbl}Tính độ lệch chuẩn $s$ (đơn vị: $\\mu\\text{m}$) của mẫu số liệu ghép nhóm trên (làm tròn đến hàng phần trăm).</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${ans}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+        }
+
+        function genT3_HeSoBienThienCV() {
+            // CV = s / x̄, làm tròn đến hàng phần trăm
+            let mean = randInt(20, 50);
+            let std = Number((randInt(2, 12) * 0.5).toFixed(2));
+            let cv = Number((std / mean).toFixed(2));
+            return `<div class="question type3-q">
+                <div><b>Câu ${questionCounter++}:</b> Một mẫu số liệu ghép nhóm có số trung bình $\\overline{x} = ${mean}$ và độ lệch chuẩn $s = ${fmtNum(std, 2)}$. Tính hệ số biến thiên $CV = \\dfrac{s}{\\overline{x}}$ của mẫu số liệu đó (làm tròn đến hàng phần trăm).</div>
+                <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                    <label><b>Trả lời: </b></label>
+                    <input type="text" class="short-ans-input" data-ans="${cv}" placeholder="Nhập số...">
+                    <span class="feedback"></span>
+                </div>
+            </div>`;
+        }
+
+        // ================= ĐIỀU KHIỂN & CHẤM ĐIỂM =================
+        function generateTest() {
+            try {
+                let n1 = parseInt(document.getElementById('numType1').value);
+                let n2 = parseInt(document.getElementById('numType2').value);
+                let n3 = parseInt(document.getElementById('numType3').value);
+                let testContent = document.getElementById('test-content');
+                document.getElementById('output').style.display = 'block';
+                document.getElementById('submitBtn').style.display = 'inline-block';
+                document.getElementById('score-display').innerHTML = '';
+                document.getElementById('advice-display').style.display = 'none';
+                questionCounter = 1; let finalHtml = ""; 
+ 
+                if (n1 > 0) {
+                    finalHtml += "<h3>Phần I: Câu trắc nghiệm nhiều phương án lựa chọn</h3>";
+                    let t1_funcs = shuffle([genT1_GiaTriDaiDienVaTrungBinh, genT1_TinhPhuongSai, genT1_DoLechChuanTuPhuongSai, genT1_SoSanhRuiRoVaPhanTan, genT1_LyThuyetVaCV]);
+                    for (let i = 0; i < n1; i++) { finalHtml += t1_funcs[i % t1_funcs.length](); }
+                }
+                if (n2 > 0) {
+                    finalHtml += "<h3 style='margin-top:25px;'>Phần II: Câu trắc nghiệm đúng sai</h3>";
+                    let t2_funcs = shuffle([genT2_ThayDoiCanNang, genT2_DauTuLinhVucAB, genT2_DoAmKhongKhi, genT2_Chay100mLuyenTap]);
+                    for (let i = 0; i < n2; i++) { finalHtml += t2_funcs[i % t2_funcs.length](); }
+                }
+                if (n3 > 0) {
+                    finalHtml += "<h3 style='margin-top:25px;'>Phần III: Câu trắc nghiệm trả lời ngắn</h3>";
+                    let t3_funcs = shuffle([genT3_TinhPhuongSaiChinhXac, genT3_TinhTrungBinhNhom, genT3_TinhDoLechChuanLamTron, genT3_HeSoBienThienCV]);
+                    for (let i = 0; i < n3; i++) { finalHtml += t3_funcs[i % t3_funcs.length](); }
+                }
+ 
+                testContent.innerHTML = finalHtml; 
+                
+                if (window.MathJax && MathJax.typesetPromise) {
+                    MathJax.typesetClear([testContent]);
+                    MathJax.typesetPromise([testContent]).catch(function (err) { console.error(err.message); });
+                }
+                document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } catch (error) {
+                console.error("Lỗi khi tạo đề:", error);
+                alert("Đã xảy ra lỗi kỹ thuật. Vui lòng nhấn Tạo Đề lại!");
+            }
+        }
+ 
+        function checkAnswers() {
+            let totalScore = 0; let maxScore = 0;
+            document.querySelectorAll('.type1-q').forEach(q => { maxScore++; let radios = q.querySelectorAll('input[type="radio"]'); let answered = false; radios.forEach(radio => { let li = radio.closest('li'); li.classList.remove('is-correct', 'is-incorrect'); li.style.border = "1px solid transparent"; if (radio.checked) { answered = true; if (radio.value === "true") { li.classList.add('is-correct'); totalScore++; } else { li.classList.add('is-incorrect'); } } if (radio.value === "true" && answered) li.style.border = "2px solid var(--correct-border)"; }); });
+            document.querySelectorAll('.type2-q tr[data-ans]').forEach(row => { maxScore++; let correctAns = row.getAttribute('data-ans'), radios = row.querySelectorAll('input[type="radio"]'), feedback = row.querySelector('.feedback'); row.classList.remove('is-correct', 'is-incorrect'); feedback.innerHTML = ""; let checkedVal = null; radios.forEach(r => { if (r.checked) checkedVal = r.value; }); if (checkedVal !== null) { if (checkedVal === correctAns) { row.classList.add('is-correct'); feedback.innerHTML = "✔ ĐÚNG"; feedback.className = "feedback text-correct"; totalScore++; } else { row.classList.add('is-incorrect'); feedback.innerHTML = `✘ SAI (Đ.Án: ${correctAns === "true" ? "Đúng" : "Sai"})`; feedback.className = "feedback text-incorrect"; } } });
+            document.querySelectorAll('.short-ans-input').forEach(input => { maxScore++; let correctAns = input.getAttribute('data-ans'), userAns = input.value.trim().replace(',', '.'), feedback = input.nextElementSibling; input.classList.remove('is-correct', 'is-incorrect'); if (userAns !== "") { if (Math.abs(Number(userAns) - Number(correctAns)) < 1e-6) { input.classList.add('is-correct'); feedback.innerHTML = "✔ CHÍNH XÁC"; feedback.className = "feedback text-correct"; totalScore++; } else { input.classList.add('is-incorrect'); feedback.innerHTML = `✘ SAI (Đ.Án: ${String(correctAns).replace('.', ',')})`; feedback.className = "feedback text-incorrect"; } } });
+            let percent = maxScore === 0 ? 0 : Math.round((totalScore/maxScore)*100);
+            let scoreDisplay = document.getElementById('score-display'); let adviceBox = document.getElementById('advice-display');
+            scoreDisplay.innerHTML = `Bạn đã đạt: ${totalScore} / ${maxScore} điểm (${percent}%)`; adviceBox.style.display = 'block';
+            if (percent < 50) { adviceBox.style.backgroundColor = '#f8d7da'; adviceBox.style.color = '#721c24'; adviceBox.innerHTML = "Kết quả chưa tốt. Hãy ôn tập lại cách tìm giá trị đại diện xᵢ, tính trung bình x̄, phương sai s² và độ lệch chuẩn s = √(s²) nhé!"; } else if (percent < 80) { adviceBox.style.backgroundColor = '#fff3cd'; adviceBox.style.color = '#856404'; adviceBox.innerHTML = "Khá tốt! Chú ý lấy căn bậc hai khi chuyển từ s² sang s, và lưu ý điều kiện so sánh độ rủi ro khi trung bình khác nhau nhiều."; } else { adviceBox.style.backgroundColor = '#d4edda'; adviceBox.style.color = '#155724'; adviceBox.innerHTML = "Xuất sắc! Bạn đã làm chủ hoàn toàn kiến thức Bài 10: Phương sai và Độ lệch chuẩn!"; }
+            document.getElementById('score-display').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    </script>
+</body>
+</html>
